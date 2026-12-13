@@ -44,6 +44,25 @@ bindkey '^X^E'    edit-command-line     # Ctrl+X Ctrl+E: edit the command in $ED
 bindkey '^[m'     copy-prev-shell-word  # Alt+M: copy the previous word
 
 # Completion: arrow-key menu, case-insensitive matching
+# Completions that a tool prints itself are cached in fpath, so compinit loads them on the first
+# Tab; an eval at startup parses them every time (uv's is 570 KB and cost 34 ms per shell).
+# A cache file is regenerated when its tool was installed after it (`uv self update`). Installers
+# keep the build time as mtime, so the install time comes from the binary's ctime.
+() {
+  local dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions tool cmd
+  local -a installed cached
+  fpath=($dir $fpath)
+  zmodload -F zsh/stat b:zstat
+  for tool cmd in \
+    uv  'uv generate-shell-completion zsh' \
+    uvx 'uvx --generate-shell-completion zsh'
+  do
+    (( $+commands[$tool] )) || continue
+    zstat -A installed +ctime -- $commands[$tool]
+    [[ -f $dir/_$tool ]] && zstat -A cached +mtime -- $dir/_$tool && (( cached[1] >= installed[1] )) && continue
+    mkdir -p $dir && eval $cmd >| $dir/_$tool.tmp && mv -f $dir/_$tool.tmp $dir/_$tool
+  done
+}
 autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'

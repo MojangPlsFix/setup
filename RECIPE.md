@@ -10,7 +10,7 @@ Instructions for a coding agent that sets up a Linux machine from this repo. Hum
 - Before replacing a file the user already has, move it to `<file>.bak-<YYYYMMDD>`, unless it is identical to the repo file or already the right symlink.
 - Never put secrets or machine-specific settings into this repo; it is public. They go in `~/.zshrc.local` (`chmod 600`), which `.zshrc` loads.
 - Do not run `wsl --shutdown` yourself; it ends your own session.
-- End with the report from step 11.
+- End with the report from step 12.
 
 ## 1. Get the repo
 
@@ -135,7 +135,21 @@ bash -c 'source ~/.nvm/nvm.sh && nvm install --lts && nvm alias default "lts/*"'
 
 Check: `zsh -i -c 'node --version; npm --version' 2>/dev/null` prints two versions.
 
-## 7. Link the configs
+## 7. uv
+
+Skip if `~/.local/bin/uv --version` works. Otherwise use the official installer: distro packages lag behind, and `uv self update` only works for this install method. `UV_NO_MODIFY_PATH=1` stops it from editing shell profiles, `~/.zshrc` included:
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
+```
+
+It installs `uv` and `uvx` to `~/.local/bin`. `uv self update` re-runs the installer later; it leaves the shell profiles alone because `.zshrc` puts `~/.local/bin` on PATH.
+
+Do not add uv's documented `eval "$(uv generate-shell-completion zsh)"` to `.zshrc`: that cost 34 ms per new shell. `.zshrc` writes the completions for `uv` and `uvx` to `~/.cache/zsh/completions` on the first start and again after each update.
+
+Check: `uv --version` and `uvx --version` print versions.
+
+## 8. Link the configs
 
 | repo file | link |
 |---|---|
@@ -152,7 +166,7 @@ ln -sfn ~/projects/setup/oh-my-posh/theme.omp.json ~/.config/oh-my-posh/theme.om
 
 If the user's previous `~/.zshrc` had things `zsh/.zshrc` does not cover (PATH entries, aliases, environment variables, tokens), copy them into `~/.zshrc.local`, `chmod 600` it, and list what you moved in the report.
 
-## 8. Login shell
+## 9. Login shell
 
 ```sh
 sudo usermod -s "$(grep -m1 '/zsh$' /etc/shells)" "$(id -un)"
@@ -160,11 +174,11 @@ sudo usermod -s "$(grep -m1 '/zsh$' /etc/shells)" "$(id -un)"
 
 Check: `getent passwd "$(id -un)" | cut -d: -f7` ends in `/zsh`.
 
-## 9. WSL only
+## 10. WSL only
 
 Skip this step unless `grep -qi microsoft /proc/sys/kernel/osrelease` succeeds.
 
-### 9a. Stop appending the Windows PATH
+### 10a. Stop appending the Windows PATH
 
 WSL appends every Windows PATH folder to the Linux PATH, and every lookup there crosses a slow file bridge. On the reference machine, a lookup of a missing command took about 100 ms instead of 0.1 ms, and listing all commands for Tab completion took 28 s instead of 0.05 s.
 
@@ -177,7 +191,7 @@ appendWindowsPath=false
 
 Keep everything else in the file. If an `[interop]` section exists, add the key there instead of adding a second section.
 
-### 9b. Keep Windows tools callable
+### 10b. Keep Windows tools callable
 
 Before the change takes effect, list the `/mnt/c/...` entries of the current `$PATH`. Link these into `~/.local/bin` when the target exists:
 
@@ -191,34 +205,34 @@ Before the change takes effect, list the `/mnt/c/...` entries of the current `$P
 
 Show the user the rest of the old Windows PATH and ask whether any other tool should stay callable; link those the same way.
 
-### 9c. Restart WSL
+### 10c. Restart WSL
 
-Tell the user to run `wsl --shutdown` in PowerShell and then open a new terminal. 9a only takes effect after that.
+Tell the user to run `wsl --shutdown` in PowerShell and then open a new terminal. 10a only takes effect after that.
 
-## 10. Font
+## 11. Font
 
 The prompt uses Nerd Font icons. The font is a setting of the terminal, not of Linux.
 
 - WSL with Windows Terminal: a Nerd Font has to be installed on Windows and set as the font face (`profiles.defaults.font.face`, or the distro's profile) in `/mnt/c/Users/<windows user>/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json`. Check both. If either is missing, tell the user, for example to install JetBrainsMono Nerd Font from https://www.nerdfonts.com/font-downloads and pick it in Windows Terminal under Profiles, Defaults, Appearance.
 - Desktop Linux: the terminal emulator needs a Nerd Font. Set it if you can, otherwise tell the user.
 
-## 11. Verify and report
+## 12. Verify and report
 
 ```sh
 zsh -n ~/.zshrc
-zsh -i -c 'for f in z zi fzf-history-widget _zsh_highlight _zsh_autosuggest_start _bun nvm; do whence -w $f; done' 2>/dev/null
-zsh -i -c 'node --version; bun --version' 2>/dev/null
+zsh -i -c 'for f in z zi fzf-history-widget _zsh_highlight _zsh_autosuggest_start _bun _uv nvm; do whence -w $f; done' 2>/dev/null
+zsh -i -c 'node --version; bun --version; uv --version' 2>/dev/null
 oh-my-posh print primary --plain --shell zsh --config ~/.config/oh-my-posh/theme.omp.json
 git config --global user.name; git config --global user.email
 ssh -T git@github.com
 ```
 
-Expected: the first prints nothing; the second prints seven lines ending in `: function`; the third prints the Node.js and bun versions; the fourth prints a prompt line ending in `❯`; the fifth prints the name and email; the last prints `Hi <user>!`. Without a terminal, `zsh -i` warns `can't change option: zle`; that is why its stderr is discarded.
+Expected: the first prints nothing; the second prints eight lines ending in `: function`; the third prints the Node.js, bun and uv versions; the fourth prints a prompt line ending in `❯`; the fifth prints the name and email; the last prints `Hi <user>!`. Without a terminal, `zsh -i` warns `can't change option: zle`; that is why its stderr is discarded.
 
 Report to the user:
 
 - what you installed, linked, backed up, or moved to `~/.zshrc.local`
 - whether you created an SSH key (it has no passphrase) and added it to GitHub
-- the Node.js and bun versions you installed
+- the Node.js, bun and uv versions you installed
 - what you skipped or what failed, with the error
 - what is left for them: open a new terminal (or run `exec zsh`); on WSL, `wsl --shutdown`; a Nerd Font if one is missing
