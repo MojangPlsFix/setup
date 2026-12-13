@@ -1,0 +1,94 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": true,
+  "console_title_template": "{{ .Folder }}",
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "path",
+          "style": "plain",
+          "foreground": "31",
+          "template": "{{ $p := .Path }}{{ if not (or (hasPrefix \"~\" $p) (hasPrefix \"/\" $p)) }}{{ $p = printf \"/%s\" $p }}{{ end }}{{ if not .Writable }}\uf023{{ else if eq $p \"~\" }}\uf015{{ else if hasPrefix \"~/\" $p }}\uf07c{{ else }}\uf115{{ end }} {{ $d := dir $p }}{{ if or (eq $d \".\") (eq $p \"/\") }}<b><39>{{ $p }}</></b>{{ else }}{{ trimSuffix \"/\" $d }}/<b><39>{{ base $p }}</></b>{{ end }} ",
+          "options": {
+            "style": "powerlevel",
+            "max_width": 80
+          }
+        },
+        {
+          "type": "git",
+          "style": "plain",
+          "foreground": "76",
+          "template": "{{ .UpstreamIcon }}{{ if .Rebase }}@{{ .Ref }}{{ else if .Detached }}{{ .HEAD | replace \"detached at \" \"\" }}{{ else }}\uf126 {{ if gt (len .Ref) 32 }}{{ trunc 12 .Ref }}…{{ trunc -12 .Ref }}{{ else }}{{ .Ref }}{{ end }}{{ end }}{{ if gt .Behind 0 }} ⇣{{ .Behind }}{{ end }}{{ if gt .Ahead 0 }}{{ if eq .Behind 0 }} {{ end }}⇡{{ .Ahead }}{{ end }}{{ if gt .StashCount 0 }} *{{ .StashCount }}{{ end }}{{ if .Merge }} <196>merge</>{{ else if .Rebase }} <196>rebase</>{{ else if .CherryPick }} <196>cherry-pick</>{{ else if .Revert }} <196>revert</>{{ end }}{{ $c := max .Working.Unmerged .Staging.Unmerged }}{{ if gt $c 0 }} <196>~{{ $c }}</>{{ end }}{{ $s := add .Staging.Added .Staging.Modified .Staging.Deleted }}{{ if gt $s 0 }} <178>+{{ $s }}</>{{ end }}{{ $u := add .Working.Modified .Working.Deleted }}{{ if gt $u 0 }} <178>!{{ $u }}</>{{ end }}{{ if gt .Working.Untracked 0 }} <39>?{{ .Working.Untracked }}</>{{ end }} ",
+          "options": {
+            "branch_icon": "",
+            "tag_icon": "#",
+            "commit_icon": "@",
+            "git_icon": "\uf1d3 ",
+            "github_icon": "\uf113 ",
+            "gitlab_icon": "\uf296 ",
+            "bitbucket_icon": "\ue703 ",
+            "azure_devops_icon": "\uf1d3 ",
+            "codeberg_icon": "\uf1d3 ",
+            "codecommit_icon": "\uf1d3 "
+          }
+        },
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "76",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}196{{ end }}"
+          ],
+          "template": "❯"
+        }
+      ]
+    },
+    {
+      "type": "rprompt",
+      "segments": [
+        {
+          "type": "status",
+          "style": "plain",
+          "foreground": "160",
+          "template": "{{ if gt .Code 128 }} ✘ {{ $s := sub .Code 128 }}{{ if eq $s 1 }}HUP{{ else if eq $s 2 }}INT{{ else if eq $s 3 }}QUIT{{ else if eq $s 9 }}KILL{{ else if eq $s 13 }}PIPE{{ else if eq $s 15 }}TERM{{ else }}{{ .Code }}{{ end }}{{ end }}"
+        },
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "101",
+          "template": " \uf252 {{ .FormattedMs }}",
+          "options": {
+            "threshold": 3000,
+            "style": "round"
+          }
+        },
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "70",
+          "template": "{{ if gt .Jobs 0 }} \uf013{{ end }}"
+        },
+        {
+          "type": "python",
+          "style": "plain",
+          "foreground": "37",
+          "template": "{{ if .Venv }} \ue73c {{ .Venv }}{{ end }}",
+          "options": {
+            "display_mode": "environment",
+            "home_enabled": true
+          }
+        },
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "180",
+          "template": "{{ if or .Root .Env.SSH_CONNECTION }} {{ .UserName }}@{{ .HostName }}{{ end }}"
+        }
+      ]
+    }
+  ]
+}
