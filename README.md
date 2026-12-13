@@ -84,6 +84,13 @@ NOTE: The icons in front of the folder and the branch show only if your terminal
 | `z` and a part of a path | Go to a folder that you used before. |
 | `zi` | Select a folder that you used before from a list. |
 | Tab | Show the completion menu. Use the arrow keys to select an item. |
+| Shift-Tab | Go back one item in the completion menu. |
+| Up, Down | Find the previous or next command that starts with the text that you typed. |
+| Ctrl-Left, Ctrl-Right | Go one word to the left or to the right. |
+| Ctrl-Delete | Delete the next word. |
+| Ctrl-X, then Ctrl-E | Edit the command in your text editor. |
+| Alt-M | Copy the previous word. |
+| Alt-L | Show the files in the folder. Your text stays on the command line. |
 
 ## Change the setup
 
