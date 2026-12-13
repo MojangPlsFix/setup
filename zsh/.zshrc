@@ -34,7 +34,6 @@ zle -N edit-command-line
     [[ -n ${terminfo[$cap]} ]] && bindkey ${terminfo[$cap]} $widget
   done
 }
-bindkey '^?'      backward-delete-char  # Backspace
 bindkey '^[[3;5~' kill-word             # Ctrl+Delete: delete the next word
 bindkey '^[[1;5C' forward-word          # Ctrl+Right
 bindkey '^[[1;5D' backward-word         # Ctrl+Left
