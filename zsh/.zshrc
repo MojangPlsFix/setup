@@ -1,9 +1,9 @@
 # ~/.zshrc, a symlink into github.com/MojangPlsFix/setup: edit it there and commit.
 
-# PATH: user bins and bun
+# PATH: user bins, Rust (rustup, cargo and `cargo install`ed tools) and bun
 typeset -U path
 export BUN_INSTALL=$HOME/.bun
-path=(~/.local/bin $BUN_INSTALL/bin $path)
+path=(~/.local/bin ~/.cargo/bin $BUN_INSTALL/bin $path)
 
 # History
 HISTFILE=~/.zsh_history
@@ -46,16 +46,19 @@ bindkey '^[m'     copy-prev-shell-word  # Alt+M: copy the previous word
 # Completion: arrow-key menu, case-insensitive matching
 # Completions that a tool prints itself are cached in fpath, so compinit loads them on the first
 # Tab; an eval at startup parses them every time (uv's is 570 KB and cost 34 ms per shell).
-# A cache file is regenerated when its tool was installed after it (`uv self update`). Installers
-# keep the build time as mtime, so the install time comes from the binary's ctime.
+# A cache file is regenerated when its tool was installed after it (`uv self update`, a rustup
+# update). Installers keep the build time as mtime, so the install time comes from the binary's
+# ctime.
 () {
   local dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions tool cmd
   local -a installed cached
   fpath=($dir $fpath)
   zmodload -F zsh/stat b:zstat
   for tool cmd in \
-    uv  'uv generate-shell-completion zsh' \
-    uvx 'uvx --generate-shell-completion zsh'
+    uv     'uv generate-shell-completion zsh' \
+    uvx    'uvx --generate-shell-completion zsh' \
+    rustup 'rustup completions zsh' \
+    cargo  'rustup completions zsh cargo'
   do
     (( $+commands[$tool] )) || continue
     zstat -A installed +ctime -- $commands[$tool]

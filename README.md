@@ -21,6 +21,7 @@ At this time, the setup contains the shell. Later, it will also contain the othe
 - bun, the JavaScript runtime and package manager
 - nvm, with the LTS version of Node.js
 - uv, the Python package and project manager
+- Rust, with rustup and cargo
 
 nvm does not load when the shell starts, because this takes approximately 280 ms. The default Node.js version is available immediately. nvm loads when you type `nvm`, or when you type a command in a folder with an `.nvmrc` file.
 
@@ -52,7 +53,7 @@ Do these steps on the new machine:
 
 The agent does these tasks:
 
-- It installs the packages, bun, nvm, Node.js and uv.
+- It installs the packages, bun, nvm, Node.js, uv and Rust.
 - It sets your Git name and e-mail address.
 - It makes an SSH key and opens the GitHub page for this key.
 - It links the configuration files from this repository to your home folder.

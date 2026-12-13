@@ -10,7 +10,7 @@ Instructions for a coding agent that sets up a Linux machine from this repo. Hum
 - Before replacing a file the user already has, move it to `<file>.bak-<YYYYMMDD>`, unless it is identical to the repo file or already the right symlink.
 - Never put secrets or machine-specific settings into this repo; it is public. They go in `~/.zshrc.local` (`chmod 600`), which `.zshrc` loads.
 - Do not run `wsl --shutdown` yourself; it ends your own session.
-- End with the report from step 12.
+- End with the report from step 13.
 
 ## 1. Get the repo
 
@@ -26,11 +26,11 @@ If `git` is missing, install it first with the package manager from step 2. If `
 
 | distro | command |
 |---|---|
-| Fedora | `sudo dnf install -y git openssh-clients zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd-find bat eza ripgrep jq yq lazygit curl unzip gawk libatomic` |
-| Debian/Ubuntu | `sudo apt-get update && sudo apt-get install -y git openssh-client zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd-find bat eza ripgrep jq lazygit curl unzip libatomic1` |
-| Arch | `sudo pacman -S --needed --noconfirm git openssh zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd bat eza ripgrep jq go-yq lazygit curl unzip` |
+| Fedora | `sudo dnf install -y git openssh-clients zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd-find bat eza ripgrep jq yq lazygit curl unzip gawk libatomic gcc` |
+| Debian/Ubuntu | `sudo apt-get update && sudo apt-get install -y git openssh-client zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd-find bat eza ripgrep jq lazygit curl unzip libatomic1 build-essential` |
+| Arch | `sudo pacman -S --needed --noconfirm git openssh zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd bat eza ripgrep jq go-yq lazygit curl unzip base-devel` |
 
-nvm needs `awk` and Node.js needs `libatomic.so.1`; minimal Fedora installs (the WSL image too) lack both. Debian/Ubuntu ship an awk already, Arch both.
+nvm needs `awk` and Node.js needs `libatomic.so.1`; minimal Fedora installs (the WSL image too) lack both. Debian/Ubuntu ship an awk already, Arch both. Rust (step 8) links programs with the C compiler: `gcc`, `build-essential` or `base-devel`.
 
 Debian/Ubuntu only:
 
@@ -154,7 +154,23 @@ Do not add uv's documented `eval "$(uv generate-shell-completion zsh)"` to `.zsh
 
 Check: `uv --version` and `uvx --version` print versions.
 
-## 8. Link the configs
+## 8. Rust
+
+Skip if `~/.cargo/bin/rustup --version` works. Otherwise use the installer from https://rust-lang.org/tools/install/ with two options: `-y` accepts the defaults (stable toolchain, default profile), and `--no-modify-path` stops it from editing `~/.profile`, `~/.bashrc` and other shell profiles. `.zshrc` puts `~/.cargo/bin` on PATH.
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+```
+
+`rustup update` updates Rust and rustup later. `.zshrc` writes the completions for `rustup` and `cargo` to `~/.cache/zsh/completions`, the same way as for uv.
+
+Check: `~/.cargo/bin/rustc --version` prints a version, and this prints `Hello, world!`, which proves the C linker works:
+
+```sh
+d=$(mktemp -d) && (cd "$d" && ~/.cargo/bin/cargo init -q --name hello && ~/.cargo/bin/cargo run -q); rm -rf "$d"
+```
+
+## 9. Link the configs
 
 | repo file | link |
 |---|---|
@@ -171,7 +187,7 @@ ln -sfn ~/projects/setup/oh-my-posh/theme.omp.json ~/.config/oh-my-posh/theme.om
 
 If the user's previous `~/.zshrc` had things `zsh/.zshrc` does not cover (PATH entries, aliases, environment variables, tokens), copy them into `~/.zshrc.local`, `chmod 600` it, and list what you moved in the report.
 
-## 9. Login shell
+## 10. Login shell
 
 ```sh
 sudo usermod -s "$(grep -m1 '/zsh$' /etc/shells)" "$(id -un)"
@@ -179,11 +195,11 @@ sudo usermod -s "$(grep -m1 '/zsh$' /etc/shells)" "$(id -un)"
 
 Check: `getent passwd "$(id -un)" | cut -d: -f7` ends in `/zsh`.
 
-## 10. WSL only
+## 11. WSL only
 
 Skip this step unless `grep -qi microsoft /proc/sys/kernel/osrelease` succeeds.
 
-### 10a. Stop appending the Windows PATH
+### 11a. Stop appending the Windows PATH
 
 WSL appends every Windows PATH folder to the Linux PATH, and every lookup there crosses a slow file bridge. On the reference machine, a lookup of a missing command took about 100 ms instead of 0.1 ms, and listing all commands for Tab completion took 28 s instead of 0.05 s.
 
@@ -196,7 +212,7 @@ appendWindowsPath=false
 
 Keep everything else in the file. If an `[interop]` section exists, add the key there instead of adding a second section.
 
-### 10b. Keep Windows tools callable
+### 11b. Keep Windows tools callable
 
 Before the change takes effect, list the `/mnt/c/...` entries of the current `$PATH`. Link these into `~/.local/bin` when the target exists:
 
@@ -210,34 +226,34 @@ Before the change takes effect, list the `/mnt/c/...` entries of the current `$P
 
 Show the user the rest of the old Windows PATH and ask whether any other tool should stay callable; link those the same way.
 
-### 10c. Restart WSL
+### 11c. Restart WSL
 
-Tell the user to run `wsl --shutdown` in PowerShell and then open a new terminal. 10a only takes effect after that.
+Tell the user to run `wsl --shutdown` in PowerShell and then open a new terminal. 11a only takes effect after that.
 
-## 11. Font
+## 12. Font
 
 The prompt uses Nerd Font icons. The font is a setting of the terminal, not of Linux.
 
 - WSL with Windows Terminal: a Nerd Font has to be installed on Windows and set as the font face (`profiles.defaults.font.face`, or the distro's profile) in `/mnt/c/Users/<windows user>/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json`. Check both. If either is missing, tell the user, for example to install JetBrainsMono Nerd Font from https://www.nerdfonts.com/font-downloads and pick it in Windows Terminal under Profiles, Defaults, Appearance.
 - Desktop Linux: the terminal emulator needs a Nerd Font. Set it if you can, otherwise tell the user.
 
-## 12. Verify and report
+## 13. Verify and report
 
 ```sh
 zsh -n ~/.zshrc
-zsh -i -c 'for f in z zi fzf-history-widget _zsh_highlight _zsh_autosuggest_start _bun _uv nvm; do whence -w $f; done' 2>/dev/null
-zsh -i -c 'node --version; bun --version; uv --version' 2>/dev/null
+zsh -i -c 'for f in z zi fzf-history-widget _zsh_highlight _zsh_autosuggest_start _bun _uv _rustup nvm; do whence -w $f; done' 2>/dev/null
+zsh -i -c 'node --version; bun --version; uv --version; rustc --version' 2>/dev/null
 oh-my-posh print primary --plain --shell zsh --config ~/.config/oh-my-posh/theme.omp.json
 git config --global user.name; git config --global user.email
 ssh -T git@github.com
 ```
 
-Expected: the first prints nothing; the second prints eight lines ending in `: function`; the third prints the Node.js, bun and uv versions; the fourth prints a prompt line ending in `❯`; the fifth prints the name and email; the last prints `Hi <user>!`. Without a terminal, `zsh -i` warns `can't change option: zle`; that is why its stderr is discarded.
+Expected: the first prints nothing; the second prints nine lines ending in `: function`; the third prints the Node.js, bun, uv and Rust versions; the fourth prints a prompt line ending in `❯`; the fifth prints the name and email; the last prints `Hi <user>!`. Without a terminal, `zsh -i` warns `can't change option: zle`; that is why its stderr is discarded.
 
 Report to the user:
 
 - what you installed, linked, backed up, or moved to `~/.zshrc.local`
 - whether you created an SSH key (it has no passphrase) and added it to GitHub
-- the Node.js, bun and uv versions you installed
+- the Node.js, bun, uv and Rust versions you installed
 - what you skipped or what failed, with the error
 - what is left for them: open a new terminal (or run `exec zsh`); on WSL, `wsl --shutdown`; a Nerd Font if one is missing
