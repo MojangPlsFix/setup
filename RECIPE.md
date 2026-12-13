@@ -26,13 +26,18 @@ If `git` is missing, install it first with the package manager from step 2. If `
 
 | distro | command |
 |---|---|
-| Fedora | `sudo dnf install -y git openssh-clients zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop curl unzip gawk libatomic` |
-| Debian/Ubuntu | `sudo apt-get update && sudo apt-get install -y git openssh-client zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop curl unzip libatomic1` |
-| Arch | `sudo pacman -S --needed --noconfirm git openssh zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop curl unzip` |
+| Fedora | `sudo dnf install -y git openssh-clients zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd-find bat eza ripgrep jq yq lazygit curl unzip gawk libatomic` |
+| Debian/Ubuntu | `sudo apt-get update && sudo apt-get install -y git openssh-client zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd-find bat eza ripgrep jq lazygit curl unzip libatomic1` |
+| Arch | `sudo pacman -S --needed --noconfirm git openssh zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop fd bat eza ripgrep jq go-yq lazygit curl unzip` |
 
 nvm needs `awk` and Node.js needs `libatomic.so.1`; minimal Fedora installs (the WSL image too) lack both. Debian/Ubuntu ship an awk already, Arch both.
 
-Check: `zsh --version`, `zoxide --version`, `ssh -V`, `btop --version` and `fzf --zsh >/dev/null` all succeed (`fzf --zsh` needs fzf 0.48 or newer).
+Debian/Ubuntu only:
+
+- Their bat and fd commands are named `batcat` and `fdfind`. `.zshrc` and fzf call `bat` and `fd`, so link them: `sudo ln -sf /usr/bin/batcat /usr/local/bin/bat && sudo ln -sf /usr/bin/fdfind /usr/local/bin/fd`
+- Their `yq` package is a different tool, a Python wrapper around jq (so is Arch's `yq`). This setup uses mikefarah's yq: Fedora's `yq`, Arch's `go-yq`. Install it from GitHub; the same command updates it later: `sudo curl -fsSL -o /usr/local/bin/yq "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_$(dpkg --print-architecture)" && sudo chmod +x /usr/local/bin/yq`
+
+Check: `zsh --version`, `zoxide --version`, `ssh -V`, `btop --version`, `fd --version`, `bat --version`, `eza --version`, `rg --version`, `jq --version`, `lazygit --version` and `fzf --zsh >/dev/null` all succeed (`fzf --zsh` needs fzf 0.48 or newer), and `yq --version` mentions `mikefarah`.
 
 ## 3. Git and GitHub
 

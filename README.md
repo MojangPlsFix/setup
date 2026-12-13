@@ -11,6 +11,12 @@ At this time, the setup contains the shell. Later, it will also contain the othe
 - fzf, to find commands in your history, files and folders
 - zoxide, to go to folders that you used before
 - btop, to monitor the CPU, the GPU, the memory, the disks, the network and the processes
+- fd, to find files. fzf uses fd, thus fzf does not show the files that `.gitignore` lists.
+- ripgrep (`rg`), to find text in files
+- bat, to show files with syntax colors. fzf uses bat to show a preview of a file.
+- eza, to list files with icons and the Git status. The `ls` command uses eza.
+- jq and yq, to read and change JSON and YAML data
+- lazygit, a terminal interface for Git
 - A Git configuration and an SSH key for GitHub
 - bun, the JavaScript runtime and package manager
 - nvm, with the LTS version of Node.js
@@ -84,8 +90,8 @@ NOTE: The icons in front of the folder and the branch show only if your terminal
 | Key | Result |
 |---|---|
 | Ctrl-R | Find a command in your history. |
-| Ctrl-T | Put the path of a file or a folder at the cursor. |
-| Alt-C | Go into a subfolder. |
+| Ctrl-T | Put the path of a file or a folder at the cursor. A preview of the file shows on the right. |
+| Alt-C | Go into a subfolder. A preview of the folder shows on the right. |
 | `**`, then Tab | Find a file for the command that you type, for example `vim **<Tab>`. |
 | `z` and a part of a path | Go to a folder that you used before. |
 | `zi` | Select a folder that you used before from a list. |
@@ -97,6 +103,16 @@ NOTE: The icons in front of the folder and the branch show only if your terminal
 | Ctrl-X, then Ctrl-E | Edit the command in your text editor. |
 | Alt-M | Copy the previous word. |
 | Alt-L | Show the files in the folder. Your text stays on the command line. |
+
+NOTE: In a Git repository, Ctrl-T, Alt-C and `**` do not show the files that `.gitignore` lists, for example `dist/`.
+
+## Short commands
+
+| Command | Result |
+|---|---|
+| `ls` | Show the files with icons. |
+| `ll` | Show the files with details and the Git status. |
+| `l`, `la`, `lsa` | Show all files with details. This includes the hidden files. |
 
 ## Change the setup
 

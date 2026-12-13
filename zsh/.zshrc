@@ -108,8 +108,22 @@ fi
 export POSH_STREAMING=100
 eval "$(oh-my-posh init zsh --config ~/.config/oh-my-posh/theme.omp.json)"
 
-# fzf: Ctrl-R fuzzy history, Ctrl-T insert a file path, Alt-C cd into a folder, **<Tab> fuzzy completion
+# fzf: Ctrl-R fuzzy history, Ctrl-T insert a file path, Alt-C cd into a folder, **<Tab> fuzzy completion.
+# Paths come from fd, set up like fzf's own file walker (hidden files, symlinks followed, .git and
+# node_modules skipped); inside git repos fd also skips what .gitignore lists. Previews: bat for
+# files, eza for folders.
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git --exclude node_modules'
+export FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude .git --exclude node_modules'
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git --exclude node_modules'
+export FZF_CTRL_T_OPTS="--preview '[ -d {} ] && eza --tree --level=1 --icons=always --color=always {} || bat --color=always --style=numbers --line-range=:500 {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level=1 --icons=always --color=always {}'"
+_fzf_compgen_path() { ${(z)FZF_CTRL_T_COMMAND} . $1 }  # **<Tab>
+_fzf_compgen_dir()  { ${(z)FZF_ALT_C_COMMAND} . $1 }   # **<Tab> after cd
 source <(fzf --zsh)
+
+# ls is eza: icons, and a Git column in long listings. l, la, ll and lsa as in Oh My Zsh.
+alias ls='eza --icons=auto --git'
+alias l='ls -lah' la='ls -lAh' ll='ls -lh' lsa='ls -lah'
 
 # Plugins last: highlighting wraps the widgets defined above, autosuggestions go after it.
 # MANUAL_REBIND skips re-wrapping every widget on each prompt (measured: ~9 ms per Enter).
