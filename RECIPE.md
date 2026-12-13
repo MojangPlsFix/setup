@@ -10,7 +10,7 @@ Instructions for a coding agent that sets up a Linux machine from this repo. Hum
 - Before replacing a file the user already has, move it to `<file>.bak-<YYYYMMDD>`, unless it is identical to the repo file or already the right symlink.
 - Never put secrets or machine-specific settings into this repo; it is public. They go in `~/.zshrc.local` (`chmod 600`), which `.zshrc` loads.
 - Do not run `wsl --shutdown` yourself; it ends your own session.
-- End with the report from step 9.
+- End with the report from step 11.
 
 ## 1. Get the repo
 
@@ -26,9 +26,11 @@ If `git` is missing, install it first with the package manager from step 2. If `
 
 | distro | command |
 |---|---|
-| Fedora | `sudo dnf install -y git openssh-clients zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf curl unzip` |
-| Debian/Ubuntu | `sudo apt-get update && sudo apt-get install -y git openssh-client zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf curl unzip` |
+| Fedora | `sudo dnf install -y git openssh-clients zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf curl unzip gawk libatomic` |
+| Debian/Ubuntu | `sudo apt-get update && sudo apt-get install -y git openssh-client zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf curl unzip libatomic1` |
 | Arch | `sudo pacman -S --needed --noconfirm git openssh zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf curl unzip` |
+
+nvm needs `awk` and Node.js needs `libatomic.so.1`; minimal Fedora installs (the WSL image too) lack both. Debian/Ubuntu ship an awk already, Arch both.
 
 Check: `zsh --version`, `zoxide --version`, `ssh -V` and `fzf --zsh >/dev/null` all succeed (`fzf --zsh` needs fzf 0.48 or newer).
 
@@ -99,7 +101,41 @@ curl -s https://ohmyposh.dev/install.sh | bash -s
 
 It installs to `~/.local/bin`. Skip this step if `~/.local/bin/oh-my-posh version` already prints a version; `oh-my-posh upgrade` updates it.
 
-## 5. Link the configs
+## 5. Bun
+
+Skip if `~/.bun/bin/bun --version` works. Otherwise use the official installer. `SHELL=sh` stops it from appending to `~/.zshrc`, which is a symlink into this repo:
+
+```sh
+curl -fsSL https://bun.sh/install | SHELL=sh bash
+```
+
+Write the zsh completions to `~/.bun/_bun`, which `.zshrc` loads. `bun completions` edits `~/.zshrc` when it finds one, so run it with an empty temporary home folder; it then prints the completions instead:
+
+```sh
+t=$(mktemp -d) && HOME=$t SHELL=zsh ~/.bun/bin/bun completions > ~/.bun/_bun; rm -rf "$t"
+```
+
+Check: `head -1 ~/.bun/_bun` prints `#compdef bun`. `bun upgrade` updates bun later.
+
+## 6. nvm and Node.js
+
+Skip the install if `~/.nvm/nvm.sh` exists. Otherwise take the latest tag from https://github.com/nvm-sh/nvm/releases/latest (v0.42.0 when this was written). `PROFILE=/dev/null` stops the installer from editing `~/.zshrc`:
+
+```sh
+PROFILE=/dev/null bash -c 'curl -so- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash'
+```
+
+If `~/.nvm/versions/node` has no version yet, install the current LTS and make it the default:
+
+```sh
+bash -c 'source ~/.nvm/nvm.sh && nvm install --lts && nvm alias default "lts/*"'
+```
+
+`.zshrc` does not load nvm at startup: that took 280 ms per new shell on the reference machine. It puts the default Node.js on PATH (0.3 ms) and loads nvm on the first `nvm` command, or on the first command in a folder with an `.nvmrc`.
+
+Check: `zsh -i -c 'node --version; npm --version' 2>/dev/null` prints two versions.
+
+## 7. Link the configs
 
 | repo file | link |
 |---|---|
@@ -116,7 +152,7 @@ ln -sfn ~/projects/setup/oh-my-posh/theme.omp.json ~/.config/oh-my-posh/theme.om
 
 If the user's previous `~/.zshrc` had things `zsh/.zshrc` does not cover (PATH entries, aliases, environment variables, tokens), copy them into `~/.zshrc.local`, `chmod 600` it, and list what you moved in the report.
 
-## 6. Login shell
+## 8. Login shell
 
 ```sh
 sudo usermod -s "$(grep -m1 '/zsh$' /etc/shells)" "$(id -un)"
@@ -124,11 +160,11 @@ sudo usermod -s "$(grep -m1 '/zsh$' /etc/shells)" "$(id -un)"
 
 Check: `getent passwd "$(id -un)" | cut -d: -f7` ends in `/zsh`.
 
-## 7. WSL only
+## 9. WSL only
 
 Skip this step unless `grep -qi microsoft /proc/sys/kernel/osrelease` succeeds.
 
-### 7a. Stop appending the Windows PATH
+### 9a. Stop appending the Windows PATH
 
 WSL appends every Windows PATH folder to the Linux PATH, and every lookup there crosses a slow file bridge. On the reference machine, a lookup of a missing command took about 100 ms instead of 0.1 ms, and listing all commands for Tab completion took 28 s instead of 0.05 s.
 
@@ -141,7 +177,7 @@ appendWindowsPath=false
 
 Keep everything else in the file. If an `[interop]` section exists, add the key there instead of adding a second section.
 
-### 7b. Keep Windows tools callable
+### 9b. Keep Windows tools callable
 
 Before the change takes effect, list the `/mnt/c/...` entries of the current `$PATH`. Link these into `~/.local/bin` when the target exists:
 
@@ -155,32 +191,34 @@ Before the change takes effect, list the `/mnt/c/...` entries of the current `$P
 
 Show the user the rest of the old Windows PATH and ask whether any other tool should stay callable; link those the same way.
 
-### 7c. Restart WSL
+### 9c. Restart WSL
 
-Tell the user to run `wsl --shutdown` in PowerShell and then open a new terminal. 7a only takes effect after that.
+Tell the user to run `wsl --shutdown` in PowerShell and then open a new terminal. 9a only takes effect after that.
 
-## 8. Font
+## 10. Font
 
 The prompt uses Nerd Font icons. The font is a setting of the terminal, not of Linux.
 
 - WSL with Windows Terminal: a Nerd Font has to be installed on Windows and set as the font face (`profiles.defaults.font.face`, or the distro's profile) in `/mnt/c/Users/<windows user>/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json`. Check both. If either is missing, tell the user, for example to install JetBrainsMono Nerd Font from https://www.nerdfonts.com/font-downloads and pick it in Windows Terminal under Profiles, Defaults, Appearance.
 - Desktop Linux: the terminal emulator needs a Nerd Font. Set it if you can, otherwise tell the user.
 
-## 9. Verify and report
+## 11. Verify and report
 
 ```sh
 zsh -n ~/.zshrc
-zsh -i -c 'for f in z zi fzf-history-widget _zsh_highlight _zsh_autosuggest_start; do whence -w $f; done' 2>/dev/null
+zsh -i -c 'for f in z zi fzf-history-widget _zsh_highlight _zsh_autosuggest_start _bun nvm; do whence -w $f; done' 2>/dev/null
+zsh -i -c 'node --version; bun --version' 2>/dev/null
 oh-my-posh print primary --plain --shell zsh --config ~/.config/oh-my-posh/theme.omp.json
 git config --global user.name; git config --global user.email
 ssh -T git@github.com
 ```
 
-Expected: the first prints nothing; the second prints five lines ending in `: function`; the third prints a prompt line ending in `❯`; the fourth prints the name and email; the last prints `Hi <user>!`. Without a terminal, `zsh -i` warns `can't change option: zle`; that is why its stderr is discarded.
+Expected: the first prints nothing; the second prints seven lines ending in `: function`; the third prints the Node.js and bun versions; the fourth prints a prompt line ending in `❯`; the fifth prints the name and email; the last prints `Hi <user>!`. Without a terminal, `zsh -i` warns `can't change option: zle`; that is why its stderr is discarded.
 
 Report to the user:
 
 - what you installed, linked, backed up, or moved to `~/.zshrc.local`
 - whether you created an SSH key (it has no passphrase) and added it to GitHub
+- the Node.js and bun versions you installed
 - what you skipped or what failed, with the error
 - what is left for them: open a new terminal (or run `exec zsh`); on WSL, `wsl --shutdown`; a Nerd Font if one is missing

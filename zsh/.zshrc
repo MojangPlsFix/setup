@@ -47,6 +47,42 @@ bindkey '^[m'     copy-prev-shell-word  # Alt+M: copy the previous word
 autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+[[ -s $BUN_INSTALL/_bun ]] && source $BUN_INSTALL/_bun  # bun completions, from `bun completions`
+
+# nvm: loading nvm.sh at startup is slow, so the default Node goes on PATH directly and nvm
+# itself loads on the first `nvm`, or on the first command in a folder with an .nvmrc.
+export NVM_DIR=$HOME/.nvm
+if [[ -s $NVM_DIR/nvm.sh ]]; then
+  () {  # follow the alias files default -> lts/* -> lts/<name> -> vX.Y.Z without loading nvm
+    local name=default
+    local -a seen
+    while [[ $name != v* ]]; do
+      [[ -r $NVM_DIR/alias/$name ]] && (( ! ${seen[(Ie)$name]} )) || return
+      seen+=($name)
+      name=$(<$NVM_DIR/alias/$name)
+      name=${name//[$'\r\n']}
+    done
+    [[ -d $NVM_DIR/versions/node/$name/bin ]] && path=($NVM_DIR/versions/node/$name/bin $path)
+  }
+  _nvm_load() {
+    add-zsh-hook -d preexec _nvm_preexec
+    unfunction nvm _nvm_preexec _nvm_load
+    source $NVM_DIR/nvm.sh --no-use
+    [[ -s $NVM_DIR/bash_completion ]] && source $NVM_DIR/bash_completion
+    if [[ -n $(nvm_find_nvmrc) ]]; then nvm use --silent; else nvm use --silent default; fi
+  }
+  nvm() { _nvm_load && nvm "$@" }
+  _nvm_preexec() {
+    local dir=$PWD
+    while true; do
+      [[ -f $dir/.nvmrc ]] && { _nvm_load; return }
+      [[ $dir == / ]] && return
+      dir=${dir:h}
+    done
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook preexec _nvm_preexec
+fi
 
 # Prompt: Oh My Posh; streaming (beta) keeps one render process per session and
 # lets slow segments fill in after the prompt appears. Remove the export if it glitches.
