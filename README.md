@@ -1,25 +1,54 @@
 # setup
 
-My Linux setup, written so a coding agent can install it on a new machine. It covers the shell today; the rest of my stack will follow.
+This repository contains my Linux setup. A coding agent can install this setup on a new machine.
 
-- **zsh** with autosuggestions, syntax highlighting and an arrow-key completion menu
-- **Oh My Posh** prompt in powerlevel10k's Lean style: folder, git status and `❯` on the left; command duration, background jobs and Python venv on the right, only when there is something to show
-- **fzf** for fuzzy history, file and folder search, **zoxide** to jump to folders you have used before
-- **WSL**: Windows PATH turned off (command lookups and Tab completion get much faster), with VS Code, Docker, `explorer.exe` and friends still callable
+At this time, the setup contains the shell. Later, it will also contain the other parts of my stack.
 
-Works on current Fedora, Debian/Ubuntu and Arch, including WSL. Pressing Enter takes about 13 ms and a new tab about 80 ms (measured on Fedora in WSL).
+## Contents
+
+- zsh, with a completion menu and two plugins: zsh-autosuggestions and zsh-syntax-highlighting
+- An Oh My Posh prompt in the Lean style of powerlevel10k
+- fzf, to find commands in your history, files and folders
+- zoxide, to go to folders that you used before
+- A Git configuration and an SSH key for GitHub
+
+On WSL, the setup also removes the Windows folders from PATH. Thus, command searches and Tab completion become much faster. VS Code, Docker, explorer.exe and some other Windows tools continue to operate.
+
+Use a new version of Fedora, Debian, Ubuntu or Arch. The setup also operates in WSL. The tests used Fedora 45 in WSL.
+
+On Fedora in WSL, the prompt shows again approximately 13 ms after you push Enter. A new terminal tab shows the prompt after approximately 80 ms.
 
 ## How to set up Setup
 
-Paste this into your coding agent (Claude Code, Codex, …) on the new machine:
+Do these steps on the new machine:
 
-```text
-Clone https://github.com/MojangPlsFix/setup to ~/projects/setup, read RECIPE.md and do what it says.
-```
+1. Open your coding agent, for example Claude Code or Codex.
+2. Copy this text into the agent:
 
-The agent installs the packages, links the configs from the repo, makes zsh your login shell and tells you what is left for you: on WSL one `wsl --shutdown`, and a Nerd Font if your terminal has none.
+   ```text
+   Clone https://github.com/MojangPlsFix/setup to ~/projects/setup. Read RECIPE.md and do the steps.
+   ```
 
-No agent at hand? [RECIPE.md](RECIPE.md) is plain shell commands; follow it yourself.
+3. When the agent asks, give it your name and your e-mail address for Git.
+4. When the agent opens the GitHub page, paste the SSH key into the Key field.
+5. Type the name of the machine into the Title field.
+6. Click Add SSH key.
+7. Tell the agent that the key is on GitHub.
+8. On WSL, when the agent tells you, open PowerShell.
+9. Type `wsl --shutdown` and push Enter.
+10. Open a new terminal.
+
+The agent does these tasks:
+
+- It installs the packages.
+- It sets your Git name and e-mail address.
+- It makes an SSH key and opens the GitHub page for this key.
+- It links the configuration files from this repository to your home folder.
+- It sets zsh as your login shell.
+- On WSL, it removes the Windows folders from PATH.
+- At the end, it tells you the results and the tasks that you must do.
+
+NOTE: If you do not have an agent, do the steps in [RECIPE.md](RECIPE.md) yourself. All steps have shell commands.
 
 ## The prompt
 
@@ -27,37 +56,49 @@ No agent at hand? [RECIPE.md](RECIPE.md) is plain shell commands; follow it your
 ~/projects/setup main ⇣1⇡2 *1 +1 !2 ?1 ❯                     3s
 ```
 
-| shows | means |
+| Symbol | Description |
 |---|---|
-| `⇣1` `⇡2` | commits behind / ahead of the remote |
-| `*1` | stashes |
-| `+1` `!2` `?1` | staged / unstaged / untracked files |
-| `~1`, `merge`, `rebase` | conflicts, an operation in progress |
-| `@a3f1340`, `#v1.2` | detached at a commit, at a tag |
-| red `❯` | the last command failed |
-| `3s` (right) | the last command took 3 s or longer |
+| `⇣1` | The remote branch has 1 commit that your branch does not have. |
+| `⇡2` | Your branch has 2 commits that the remote branch does not have. |
+| `*1` | You have 1 stash. |
+| `+1` | Git has 1 staged file for the next commit. |
+| `!2` | 2 files have changes that you did not stage. |
+| `?1` | Git does not track 1 file. |
+| `~1` | 1 file has a merge conflict. |
+| `merge`, `rebase` | A merge or a rebase is in progress. |
+| `@a3f1340` | HEAD points to this commit, not to a branch. |
+| `#v1.2` | HEAD points to this tag. |
+| red `❯` | The last command failed. |
+| `3s` on the right | The last command used 3 seconds or more. |
 
-Icons in front of the folder and branch need a Nerd Font in your terminal.
+NOTE: The icons in front of the folder and the branch show only if your terminal uses a Nerd Font.
 
 ## Keys
 
-| key | does |
+| Key | Result |
 |---|---|
-| Ctrl-R | fuzzy search your history |
-| Ctrl-T | insert a file or folder path |
-| Alt-C | cd into a subfolder |
-| `**` then Tab | fuzzy completion, e.g. `vim **<Tab>` |
-| `z <part of a path>` | jump to a folder you have used before |
-| `zi` | pick one of those folders with fzf |
-| Tab | completion menu, arrow keys to choose |
+| Ctrl-R | Find a command in your history. |
+| Ctrl-T | Put the path of a file or a folder at the cursor. |
+| Alt-C | Go into a subfolder. |
+| `**`, then Tab | Find a file for the command that you type, for example `vim **<Tab>`. |
+| `z` and a part of a path | Go to a folder that you used before. |
+| `zi` | Select a folder that you used before from a list. |
+| Tab | Show the completion menu. Use the arrow keys to select an item. |
 
-## Make it yours
+## Change the setup
 
-- Prompt: `oh-my-posh/theme.omp.json`, see the [Oh My Posh docs](https://ohmyposh.dev/docs/configuration/general)
-- Shell: `zsh/.zshrc`
-- Settings for one machine only, and secrets: `~/.zshrc.local`. `.zshrc` loads it; it never goes into the repo.
+The files in your home folder are links to the files in this repository. When you change these files, you change the repository.
 
-The files in your home folder are symlinks into this repo, so an edit is a change in the repo: run `exec zsh` to try it, then commit and push.
+To change the setup, do these steps:
+
+1. Change the file in the repository:
+   - The prompt: `oh-my-posh/theme.omp.json`. Refer to the [Oh My Posh documentation](https://ohmyposh.dev/docs/configuration/general).
+   - The shell: `zsh/.zshrc`.
+2. Type `exec zsh` to load the changes.
+3. Commit the changes.
+4. Push the changes to GitHub.
+
+CAUTION: Do not put passwords, tokens or settings for only one machine in this repository. The repository is public. Put these items in `~/.zshrc.local`. The `.zshrc` file loads this file, but the repository does not contain it.
 
 ## Layout
 
@@ -67,11 +108,18 @@ zsh/.zshrc                  linked to ~/.zshrc
 oh-my-posh/theme.omp.json   linked to ~/.config/oh-my-posh/theme.omp.json
 ```
 
-To add a tool to the stack: put its config in a folder named after it, add a numbered section to RECIPE.md (install, link, check), and describe it here under the first list.
+To add a tool to the stack, do these steps:
+
+1. Make a folder with the name of the tool.
+2. Put the configuration files of the tool into this folder.
+3. Add a numbered section to RECIPE.md.
+4. In this section, write the install commands, the links and the checks.
+5. Add the tool to the list in "Contents".
+6. Write all text in this README in ASD-STE100 Simplified Technical English.
 
 ## Credits
 
-The prompt follows the Lean style of [powerlevel10k](https://github.com/romkatv/powerlevel10k) (MIT), rebuilt for [Oh My Posh](https://ohmyposh.dev).
+The prompt uses the design of the Lean style of [powerlevel10k](https://github.com/romkatv/powerlevel10k) (MIT license). The prompt engine is [Oh My Posh](https://ohmyposh.dev).
 
 ## License
 
