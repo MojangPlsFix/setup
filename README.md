@@ -10,6 +10,7 @@ At this time, the setup contains the shell. Later, it will also contain the othe
 - An Oh My Posh prompt in the Lean style of powerlevel10k
 - fzf, to find commands in your history, files and folders
 - zoxide, to go to folders that you used before
+- btop, to monitor the CPU, the GPU, the memory, the disks, the network and the processes
 - A Git configuration and an SSH key for GitHub
 - bun, the JavaScript runtime and package manager
 - nvm, with the LTS version of Node.js

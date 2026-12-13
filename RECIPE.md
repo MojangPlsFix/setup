@@ -26,13 +26,13 @@ If `git` is missing, install it first with the package manager from step 2. If `
 
 | distro | command |
 |---|---|
-| Fedora | `sudo dnf install -y git openssh-clients zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf curl unzip gawk libatomic` |
-| Debian/Ubuntu | `sudo apt-get update && sudo apt-get install -y git openssh-client zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf curl unzip libatomic1` |
-| Arch | `sudo pacman -S --needed --noconfirm git openssh zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf curl unzip` |
+| Fedora | `sudo dnf install -y git openssh-clients zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop curl unzip gawk libatomic` |
+| Debian/Ubuntu | `sudo apt-get update && sudo apt-get install -y git openssh-client zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop curl unzip libatomic1` |
+| Arch | `sudo pacman -S --needed --noconfirm git openssh zsh zsh-autosuggestions zsh-syntax-highlighting zoxide fzf btop curl unzip` |
 
 nvm needs `awk` and Node.js needs `libatomic.so.1`; minimal Fedora installs (the WSL image too) lack both. Debian/Ubuntu ship an awk already, Arch both.
 
-Check: `zsh --version`, `zoxide --version`, `ssh -V` and `fzf --zsh >/dev/null` all succeed (`fzf --zsh` needs fzf 0.48 or newer).
+Check: `zsh --version`, `zoxide --version`, `ssh -V`, `btop --version` and `fzf --zsh >/dev/null` all succeed (`fzf --zsh` needs fzf 0.48 or newer).
 
 ## 3. Git and GitHub
 
