@@ -9,6 +9,7 @@ Instructions for a coding agent that sets up a Linux machine from this repo. Hum
 - System changes use `sudo`. If `sudo -n true` fails and you cannot enter a password, give the user the exact commands, wait until they confirm, then continue.
 - Before replacing a file the user already has, move it to `<file>.bak-<YYYYMMDD>`, unless it is identical to the repo file or already the right symlink.
 - Never put secrets or machine-specific settings into this repo; it is public. They go in `~/.zshrc.local` (`chmod 600`), which `.zshrc` loads.
+- Never print the user's tokens or passwords, for example by reading an old `~/.zshrc`: they would end up in your session logs and at your model provider. Step 9 shows how to look at that file without them.
 - Do not run `wsl --shutdown` yourself; it ends your own session.
 - End with the report from step 13.
 
@@ -185,7 +186,24 @@ ln -sfn ~/projects/setup/zsh/.zshrc ~/.zshrc
 ln -sfn ~/projects/setup/oh-my-posh/theme.omp.json ~/.config/oh-my-posh/theme.omp.json
 ```
 
-If the user's previous `~/.zshrc` had things `zsh/.zshrc` does not cover (PATH entries, aliases, environment variables, tokens), copy them into `~/.zshrc.local`, `chmod 600` it, and list what you moved in the report.
+Then create `~/.zshrc.local`, the user's own file for environment variables, secrets and other settings for this machine only. The example contains only comments, and an existing file keeps its content:
+
+```sh
+[ -e ~/.zshrc.local ] || cp ~/projects/setup/zsh/.zshrc.local.example ~/.zshrc.local
+chmod 600 ~/.zshrc.local
+```
+
+Check: `stat -c %a ~/.zshrc.local` prints `600`.
+
+Do not ask the user for tokens. Tell them to write tokens into this file themselves.
+
+If the user's previous `~/.zshrc` had things `zsh/.zshrc` does not cover (PATH entries, aliases, environment variables), list it with the values hidden, then append the lines that are still needed by name. Put the names in the report:
+
+```sh
+old=~/.zshrc.bak-<YYYYMMDD>
+sed -E '/^[[:space:]]*(export[[:space:]]+)?(PATH|path)\+?=/!s/([A-Za-z_][A-Za-z0-9_]*=).*/\1<hidden>/' "$old"
+grep -E '^[[:space:]]*(export|alias)[[:space:]]+(NAME1|NAME2)=' "$old" >> ~/.zshrc.local
+```
 
 ## 10. Login shell
 

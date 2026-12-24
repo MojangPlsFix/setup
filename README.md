@@ -57,6 +57,7 @@ The agent does these tasks:
 - It sets your Git name and e-mail address.
 - It makes an SSH key and opens the GitHub page for this key.
 - It links the configuration files from this repository to your home folder.
+- It makes `~/.zshrc.local`, a file for your environment variables. This file contains only examples.
 - It sets zsh as your login shell.
 - On WSL, it removes the Windows folders from PATH.
 - At the end, it tells you the results and the tasks that you must do.
@@ -135,6 +136,7 @@ CAUTION: Do not put passwords, tokens or settings for only one machine in this r
 ```text
 RECIPE.md                   steps for the agent
 zsh/.zshrc                  linked to ~/.zshrc
+zsh/.zshrc.local.example    copied to ~/.zshrc.local
 oh-my-posh/theme.omp.json   linked to ~/.config/oh-my-posh/theme.omp.json
 ```
 
