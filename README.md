@@ -27,7 +27,7 @@ nvm does not load when the shell starts, because this takes approximately 280 ms
 
 On WSL, the setup also removes the Windows folders from PATH. Thus, command searches and Tab completion become much faster. VS Code, Docker, explorer.exe and some other Windows tools continue to operate.
 
-Use a new version of Fedora, Debian, Ubuntu or Arch. The setup also operates in WSL. The tests used Fedora 45 in WSL.
+Use a new version of Fedora, Debian, Ubuntu or Arch. The setup also operates in WSL. The tests used Fedora 45 in WSL, and container images of Fedora 45, Debian 13, Ubuntu 26.04 and Arch.
 
 On Fedora in WSL, the prompt shows again approximately 13 ms after you push Enter. A new terminal tab shows the prompt after approximately 80 ms.
 

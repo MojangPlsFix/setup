@@ -87,7 +87,7 @@ Otherwise put the public key on the clipboard and open GitHub's page for new key
 | X11 desktop | `xclip -selection clipboard < ~/.ssh/id_ecdsa.pub` | `xdg-open https://github.com/settings/ssh/new` |
 | no desktop | print `~/.ssh/id_ecdsa.pub` | print the URL |
 
-Ask the user to paste the key, use `$(hostname)` as the title, click "Add SSH key" and tell you when that is done. Then check again that `ssh -T git@github.com` prints `Hi <user>!`.
+Ask the user to paste the key, use `$(uname -n)` as the title, click "Add SSH key" and tell you when that is done. Then check again that `ssh -T git@github.com` prints `Hi <user>!`.
 
 ### 3e. Push over SSH
 
@@ -139,7 +139,7 @@ bash -c 'source ~/.nvm/nvm.sh && nvm install --lts && nvm alias default "lts/*"'
 
 `.zshrc` does not load nvm at startup: that took 280 ms per new shell on the reference machine. It puts the default Node.js on PATH (0.3 ms) and loads nvm on the first `nvm` command, or on the first command in a folder with an `.nvmrc`.
 
-Check: `zsh -i -c 'node --version; npm --version' 2>/dev/null` prints two versions.
+Check: `bash -c 'source ~/.nvm/nvm.sh && node --version && npm --version'` prints two versions.
 
 ## 7. uv
 
@@ -153,7 +153,7 @@ It installs `uv` and `uvx` to `~/.local/bin`. `uv self update` re-runs the insta
 
 Do not add uv's documented `eval "$(uv generate-shell-completion zsh)"` to `.zshrc`: that cost 34 ms per new shell. `.zshrc` writes the completions for `uv` and `uvx` to `~/.cache/zsh/completions` on the first start and again after each update.
 
-Check: `uv --version` and `uvx --version` print versions.
+Check: `~/.local/bin/uv --version` and `~/.local/bin/uvx --version` print versions.
 
 ## 8. Rust
 
@@ -261,7 +261,7 @@ The prompt uses Nerd Font icons. The font is a setting of the terminal, not of L
 zsh -n ~/.zshrc
 zsh -i -c 'for f in z zi fzf-history-widget _zsh_highlight _zsh_autosuggest_start _bun _uv _rustup nvm; do whence -w $f; done' 2>/dev/null
 zsh -i -c 'node --version; bun --version; uv --version; rustc --version' 2>/dev/null
-oh-my-posh print primary --plain --shell zsh --config ~/.config/oh-my-posh/theme.omp.json
+~/.local/bin/oh-my-posh print primary --plain --shell zsh --config ~/.config/oh-my-posh/theme.omp.json
 git config --global user.name; git config --global user.email
 ssh -T git@github.com
 ```
